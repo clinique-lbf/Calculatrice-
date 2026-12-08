@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculatrice d'Argent - DZD</title>
+    <!-- Chargement de la police Inter depuis Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement des icônes FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Personnalisation de la barre de défilement */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        /* Masquer les flèches des champs numériques */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Barre supérieure -->
+    <header class="bg-white dark:bg-slate-800 shadow-sm border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-primary-600 text-white flex items-center justify-center shadow-lg shadow-primary-500/30">
+                    <i class="fa-solid fa-coins text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Calculatrice d'Argent</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Comptage des billets, conversion en lettres et gestion de caisse</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Badge de devise fixe -->
+                <div class="bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 text-primary-700 dark:text-primary-300 text-xs sm:text-sm rounded-xl px-3 py-2 font-bold flex items-center gap-1.5">
+                    <span>Dinar Algérien (DA)</span>
+                </div>
+
+                <!-- Bouton mode sombre -->
+                <button id="themeToggle" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors" title="Changer le thème">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Section gauche : Saisie des coupures (7 colonnes) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-money-bill-wave text-primary-600"></i>
+                        <span>Billets et Pièces</span>
+                    </h2>
+                    <button id="resetAllBtn" class="text-xs sm:text-sm text-rose-600 hover:text-rose-700 dark:text-rose-400 font-semibold flex items-center gap-1.5 bg-rose-50 dark:bg-rose-900/20 px-3 py-1.5 rounded-lg transition-colors">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Tout effacer</span>
+                    </button>
+                </div>
+
+                <!-- Liste des coupures -->
+                <div id="denominationsList" class="space-y-3">
+                    <!-- Généré dynamiquement via JavaScript -->
+                </div>
+
+                <!-- Montant supplémentaire manuel -->
+                <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                        Montant supplémentaire (Monnaie / Virement / Déduction)
+                    </label>
+                    <div class="flex gap-2">
+                        <div class="relative flex-grow">
+                            <input type="number" id="extraAmountInput" placeholder="Entrez un montant positif ou négatif..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <button id="clearExtraBtn" class="px-3 py-2.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-xl text-slate-600 dark:text-slate-300 text-sm transition-colors" title="Effacer le supplément">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section droite : Résumé, Lettres et Historique (5 colonnes) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Carte Total et Montant en lettres -->
+            <div class="bg-gradient-to-br from-primary-600 to-emerald-800 rounded-2xl shadow-lg shadow-primary-600/20 text-white p-6 relative overflow-hidden">
+                <!-- Décoration d'arrière-plan -->
+                <div class="absolute -right-6 -bottom-6 opacity-10 pointer-events-none">
+                    <i class="fa-solid fa-vault text-9xl"></i>
+                </div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between text-primary-100 text-sm font-medium mb-1">
+                        <span>Total Général</span>
+                        <span id="totalNotesCount" class="bg-white/20 px-2.5 py-0.5 rounded-full text-xs">0 billet/pièce</span>
+                    </div>
+                    
+                    <div class="flex items-baseline gap-2 my-2">
+                        <span id="grandTotalDisplay" class="text-4xl sm:text-5xl font-extrabold tracking-tight">0</span>
+                        <span id="currencySymbolDisplay" class="text-lg font-bold text-primary-200">DA</span>
+                    </div>
+
+                    <!-- Montant en lettres -->
+                    <div class="mt-4 pt-3 border-t border-white/20">
+                        <p class="text-xs text-primary-200 mb-1">Montant en lettres :</p>
+                        <p id="tafqeetDisplay" class="text-sm sm:text-base font-bold leading-relaxed bg-black/15 p-3 rounded-xl capitalize">
+                            Zéro dinar algérien
+                        </p>
+                    </div>
+
+                    <!-- Boutons d'action rapide -->
+                    <div class="grid grid-cols-2 gap-3 mt-5">
+                        <button id="copySummaryBtn" class="bg-white text-primary-700 hover:bg-primary-50 font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copier le bilan</span>
+                        </button>
+                        <button id="saveRecordBtn" class="bg-primary-900/50 hover:bg-primary-900/70 text-white border border-white/20 font-bold py-2.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <i class="fa-solid fa-bookmark"></i>
+                            <span>Enregistrer</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculatrice rapide intégrée (Comparaison de caisse) -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5">
+                <h3 class="text-base font-bold mb-3 flex items-center gap-2 text-slate-800 dark:text-white">
+                    <i class="fa-solid fa-calculator text-primary-600"></i>
+                    <span>Vérification de Caisse</span>
+                </h3>
+                <div class="space-y-3 text-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <label class="text-slate-600 dark:text-slate-400">Montant attendu (système) :</label>
+                        <input type="number" id="expectedAmountInput" placeholder="0" class="w-36 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-right font-bold focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/50">
+                        <span class="font-semibold">Écart (Manque / Surplus) :</span>
+                        <span id="differenceDisplay" class="font-extrabold text-base text-slate-500">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historique des opérations -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 flex-grow flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-primary-600"></i>
+                        <span>Historique enregistré</span>
+                    </h3>
+                    <button id="clearHistoryBtn" class="text-xs text-slate-400 hover:text-rose-500 transition-colors">Vider l'historique</button>
+                </div>
+                
+                <div id="historyContainer" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                    <div class="text-center py-6 text-slate-400 text-sm">
+                        Aucune opération enregistrée
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Notification Toast personnalisée -->
+    <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-2xl shadow-xl font-medium text-sm flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 z-50">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-primary-400 dark:text-primary-600 text-base"></i>
+        <span id="toastMessage">Copié avec succès</span>
+    </div>
+
+    <script>
+        // Configuration de la devise algérienne
+        const dzdConfig = {
+            name: 'dinar algérien',
+            plural: 'dinars algériens',
+            symbol: 'DA',
+            subUnit: 'centime',
+            subUnitPlural: 'centimes',
+            denominations: [2000, 1000, 500, 200, 100, 50, 20, 10, 5]
+        };
+
+        // État de l'application
+        let state = {
+            counts: {}, // { denomination: count }
+            extraAmount: 0,
+            expectedAmount: 0,
+            history: []
+        };
+
+        // Éléments de l'interface utilisateur
+        const denominationsListEl = document.getElementById('denominationsList');
+        const grandTotalDisplayEl = document.getElementById('grandTotalDisplay');
+        const currencySymbolDisplayEl = document.getElementById('currencySymbolDisplay');
+        const totalNotesCountEl = document.getElementById('totalNotesCount');
+        const tafqeetDisplayEl = document.getElementById('tafqeetDisplay');
+        const extraAmountInputEl = document.getElementById('extraAmountInput');
+        const expectedAmountInputEl = document.getElementById('expectedAmountInput');
+        const differenceDisplayEl = document.getElementById('differenceDisplay');
+        const historyContainerEl = document.getElementById('historyContainer');
+
+        // Initialisation au chargement
+        function initApp() {
+            try {
+                const savedHistory = localStorage.getItem('moneyCalcHistoryFR');
+                if (savedHistory) state.history = JSON.parse(savedHistory);
+                
+                // Restaurer l'état actuel sauvegardé automatiquement
+                const savedState = localStorage.getItem('moneyCalcCurrentStateFR');
+                if (savedState) {
+                    const parsed = JSON.parse(savedState);
+                    state.counts = parsed.counts || {};
+                    state.extraAmount = parsed.extraAmount || 0;
+                    state.expectedAmount = parsed.expectedAmount || 0;
+                    
+                    if (state.extraAmount !== 0) extraAmountInputEl.value = state.extraAmount;
+                    if (state.expectedAmount !== 0) expectedAmountInputEl.value = state.expectedAmount;
+                }
+
+                const savedTheme = localStorage.getItem('moneyCalcTheme');
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {
+                console.error('Erreur de chargement du stockage local:', e);
+            }
+
+            renderDenominations();
+            renderHistory();
+            calculateTotal();
+        }
+
+        // Affichage de la liste complète des coupures (de 2000 DA à 5 DA)
+        function renderDenominations() {
+            const config = dzdConfig;
+            denominationsListEl.innerHTML = '';
+
+            config.denominations.forEach(denom => {
+                const count = state.counts[denom] || 0;
+                const subtotal = count * denom;
+                const isNote = denom >= 200; // Billets (2000, 1000, 500, 200) vs Pièces (100 à 5)
+
+                const row = document.createElement('div');
+                row.className = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-primary-400 dark:hover:border-primary-600 transition-all';
+                
+                row.innerHTML = `
+                    <!-- Badge de la valeur -->
+                    <div class="flex items-center gap-3 min-w-[125px]">
+                        <div class="w-10 h-10 rounded-lg ${isNote ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'} flex items-center justify-center font-bold text-sm shadow-xs">
+                            <i class="fa-solid ${isNote ? 'fa-money-bill' : 'fa-coins'}"></i>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base text-slate-800 dark:text-white">${formatNumber(denom)} <span class="text-xs font-semibold text-slate-400">${config.symbol}</span></div>
+                            <div class="text-[11px] text-slate-400">${isNote ? 'Billet' : 'Pièce'}</div>
+                        </div>
+                    </div>
+
+                    <!-- Contrôles du nombre (+ / - / saisie directe) -->
+                    <div class="flex items-center gap-1.5 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
+                        <button type="button" onclick="updateCount(${denom}, -1)" class="w-8 h-8 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/30 text-slate-600 dark:text-slate-300 hover:text-rose-600 flex items-center justify-center transition-colors active:scale-90">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                        <input type="number" min="0" value="${count === 0 ? '' : count}" placeholder="0" 
+                            onchange="setCount(${denom}, this.value)" 
+                            onkeyup="setCount(${denom}, this.value)"
+                            class="w-16 text-center font-bold text-base bg-transparent focus:outline-none text-slate-900 dark:text-white">
+                        <button type="button" onclick="updateCount(${denom}, 1)" class="w-8 h-8 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/30 text-slate-600 dark:text-slate-300 hover:text-emerald-600 flex items-center justify-center transition-colors active:scale-90">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Sous-total de la coupure -->
+                    <div class="text-right min-w-[105px] ml-auto sm:ml-0">
+                        <div class="text-xs text-slate-400">Sous-total</div>
+                        <div id="subtotal-${denom}" class="font-bold text-sm sm:text-base ${subtotal > 0 ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400'}">
+                            ${formatNumber(subtotal)} <span class="text-xs">${config.symbol}</span>
+                        </div>
+                    </div>
+                `;
+                denominationsListEl.appendChild(row);
+            });
+        }
+
+        // Mettre à jour le nombre via les boutons + et -
+        window.updateCount = function(denom, delta) {
+            const current = parseInt(state.counts[denom]) || 0;
+            const next = Math.max(0, current + delta);
+            state.counts[denom] = next;
+            renderDenominations();
+            calculateTotal();
+        };
+
+        // Définir le nombre via la saisie directe
+        window.setCount = function(denom, value) {
+            const parsed = parseInt(value);
+            state.counts[denom] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            
+            const subtotalEl = document.getElementById(`subtotal-${denom}`);
+            if (subtotalEl) {
+                const sub = state.counts[denom] * denom;
+                subtotalEl.innerHTML = `${formatNumber(sub)} <span class="text-xs">${dzdConfig.symbol}</span>`;
+                subtotalEl.className = `font-bold text-sm sm:text-base ${sub > 0 ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400'}`;
+            }
+            calculateTotal();
+        };
+
+        // Sauvegarde automatique de l'état actuel
+        function saveCurrentState() {
+            try {
+                const dataToSave = {
+                    counts: state.counts,
+                    extraAmount: state.extraAmount,
+                    expectedAmount: parseFloat(expectedAmountInputEl.value) || 0
+                };
+                localStorage.setItem('moneyCalcCurrentStateFR', JSON.stringify(dataToSave));
+            } catch (e) {
+                console.error('Erreur de sauvegarde automatique:', e);
+            }
+        }
+
+        // Calcul du total général et mise à jour de l'interface
+        function calculateTotal() {
+            const config = dzdConfig;
+            let total = 0;
+            let totalNotes = 0;
+
+            config.denominations.forEach(denom => {
+                const count = Number(state.counts[denom]) || 0;
+                total += count * denom;
+                totalNotes += count;
+            });
+
+            // Ajout du montant supplémentaire
+            const extra = parseFloat(extraAmountInputEl.value) || 0;
+            state.extraAmount = extra;
+            total += extra;
+
+            // Arrondi pour éviter les erreurs de virgule flottante
+            total = Math.round(total * 100) / 100;
+
+            // Mise à jour des chiffres
+            grandTotalDisplayEl.textContent = formatNumber(total);
+            totalNotesCountEl.textContent = `${totalNotes} ${totalNotes > 1 ? 'billets/pièces' : 'billet/pièce'}`;
+
+            // Mise à jour du montant en lettres
+            tafqeetDisplayEl.textContent = numberToFrenchWords(total, config);
+
+            // Mise à jour de l'écart de caisse
+            updateDifference(total);
+
+            // Sauvegarder automatiquement après chaque calcul
+            saveCurrentState();
+
+            return total;
+        }
+
+        // Calcul et affichage de l'écart avec le montant attendu
+        function updateDifference(actualTotal) {
+            const expected = parseFloat(expectedAmountInputEl.value);
+            if (isNaN(expected) || expectedAmountInputEl.value === '') {
+                differenceDisplayEl.textContent = '0';
+                differenceDisplayEl.className = 'font-extrabold text-base text-slate-500';
+                return;
+            }
+
+            const diff = Math.round((actualTotal - expected) * 100) / 100;
+            if (diff === 0) {
+                differenceDisplayEl.textContent = 'Compte exact (0)';
+                differenceDisplayEl.className = 'font-extrabold text-sm text-emerald-600 dark:text-emerald-400';
+            } else if (diff > 0) {
+                differenceDisplayEl.textContent = `+${formatNumber(diff)} (Surplus)`;
+                differenceDisplayEl.className = 'font-extrabold text-sm text-blue-600 dark:text-blue-400';
+            } else {
+                differenceDisplayEl.textContent = `${formatNumber(diff)} (Manque)`;
+                differenceDisplayEl.className = 'font-extrabold text-sm text-rose-600 dark:text-rose-400';
+            }
+        }
+
+        // Formatage des nombres avec séparateur de milliers
+        function formatNumber(num) {
+            return num.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+        }
+
+        // Conversion des nombres en lettres françaises
+        function numberToFrenchWords(number, currencyConfig) {
+            if (number === 0) return `Zéro ${currencyConfig.name}`;
+            
+            let isNegative = number < 0;
+            number = Math.abs(number);
+            
+            const integerPart = Math.floor(number);
+            const decimalPart = Math.round((number - integerPart) * 100);
+
+            let result = '';
+            if (isNegative) result += 'Moins ';
+
+            if (integerPart > 0) {
+                const currencyLabel = integerPart > 1 ? currencyConfig.plural : currencyConfig.name;
+                // Ajout de "de" devant dinars pour les millions/milliards ronds
+                const needsDe = (integerPart >= 1000000 && integerPart % 1000000 === 0);
+                result += convertIntegerToFrench(integerPart) + (needsDe ? ' de ' : ' ') + currencyLabel;
+            }
+
+            if (decimalPart > 0) {
+                if (integerPart > 0) result += ' et ';
+                const subLabel = decimalPart > 1 ? currencyConfig.subUnitPlural : currencyConfig.subUnit;
+                result += convertIntegerToFrench(decimalPart) + ' ' + subLabel;
+            }
+
+            return result.charAt(0).toUpperCase() + result.slice(1);
+        }
+
+        function convertIntegerToFrench(num) {
+            if (num === 0) return '';
+
+            const units = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
+            const teens = ['dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+            const tens = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt'];
+
+            function convertBelow100(n) {
+                if (n < 10) return units[n];
+                if (n >= 10 && n < 20) return teens[n - 10];
+                
+                const t = Math.floor(n / 10);
+                const u = n % 10;
+
+                if (t === 7 || t === 9) {
+                    const base = tens[t];
+                    const rem = n - (t - 1) * 10;
+                    if (t === 7 && u === 1) return base + ' et ' + teens[1];
+                    return base + '-' + teens[rem - 10];
+                }
+
+                if (t === 8 && u === 0) return 'quatre-vingts';
+                if (u === 0) return tens[t];
+                if (u === 1 && t !== 8) return tens[t] + ' et un';
+                
+                return tens[t] + '-' + units[u];
+            }
+
+            function convertBelow1000(n, isEndOfNumber = true) {
+                const h = Math.floor(n / 100);
+                const rem = n % 100;
+                let str = '';
+
+                if (h > 0) {
+                    if (h === 1) {
+                        str += 'cent';
+                    } else {
+                        str += units[h] + ' cent' + (rem === 0 && isEndOfNumber ? 's' : '');
+                    }
+                    if (rem > 0) str += ' ';
+                }
+
+                if (rem > 0) {
+                    str += convertBelow100(rem);
+                }
+                return str;
+            }
+
+            let parts = [];
+
+            // Milliards
+            const billions = Math.floor(num / 1000000000);
+            num %= 1000000000;
+            if (billions > 0) {
+                parts.push(convertBelow1000(billions, false) + ' milliard' + (billions > 1 ? 's' : ''));
+            }
+
+            // Millions
+            const millions = Math.floor(num / 1000000);
+            num %= 1000000;
+            if (millions > 0) {
+                parts.push(convertBelow1000(millions, false) + ' million' + (millions > 1 ? 's' : ''));
+            }
+
+            // Milliers
+            const thousands = Math.floor(num / 1000);
+            num %= 1000;
+            if (thousands > 0) {
+                if (thousands === 1) {
+                    parts.push('mille');
+                } else {
+                    parts.push(convertBelow1000(thousands, false) + ' mille');
+                }
+            }
+
+            // Centaines et unités
+            if (num > 0) {
+                parts.push(convertBelow1000(num, true));
+            }
+
+            return parts.join(' ');
+        }
+
+        // Afficher une notification Toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            if (isError) {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400 text-base';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-check text-primary-400 dark:text-primary-600 text-base';
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // Générer le texte du rapport pour la copie
+        function generateReportText() {
+            const config = dzdConfig;
+            const total = calculateTotal();
+            let lines = [`📊 *Bilan de Caisse* (${new Date().toLocaleDateString('fr-DZ')})`, `------------------------`];
+            
+            config.denominations.forEach(denom => {
+                const count = Number(state.counts[denom]) || 0;
+                if (count > 0) {
+                    lines.push(`• Coupure ${formatNumber(denom)} ${config.symbol} × ${count} = ${formatNumber(count * denom)} ${config.symbol}`);
+                }
+            });
+
+            if (state.extraAmount !== 0) {
+                lines.push(`• Montant supplémentaire : ${formatNumber(state.extraAmount)} ${config.symbol}`);
+            }
+
+            lines.push(`------------------------`);
+            lines.push(`💰 *Total Général :* ${formatNumber(total)} ${config.symbol}`);
+            lines.push(`📝 *En lettres :* ${tafqeetDisplayEl.textContent}`);
+            
+            return lines.join('\n');
+        }
+
+        // Copier le bilan dans le presse-papiers
+        document.getElementById('copySummaryBtn').addEventListener('click', () => {
+            const text = generateReportText();
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Bilan détaillé copié dans le presse-papiers');
+            } catch (err) {
+                showToast('Échec de la copie, veuillez réessayer', true);
+            }
+            document.body.removeChild(textArea);
+        });
+
+        // Enregistrer l'opération dans l'historique
+        document.getElementById('saveRecordBtn').addEventListener('click', () => {
+            const total = calculateTotal();
+            if (total === 0) {
+                showToast('Impossible d\'enregistrer un montant nul', true);
+                return;
+            }
+
+            const config = dzdConfig;
+            const record = {
+                id: Date.now(),
+                date: new Date().toLocaleTimeString('fr-DZ', { hour: '2-digit', minute: '2-digit' }) + ' - ' + new Date().toLocaleDateString('fr-DZ'),
+                total: total,
+                symbol: config.symbol,
+                counts: { ...state.counts },
+                extraAmount: state.extraAmount
+            };
+
+            state.history.unshift(record);
+            if (state.history.length > 20) state.history.pop();
+
+            try {
+                localStorage.setItem('moneyCalcHistoryFR', JSON.stringify(state.history));
+            } catch (e) {}
+
+            renderHistory();
+            showToast('Opération enregistrée dans l\'historique');
+        });
+
+        // Affichage de l'historique
+        function renderHistory() {
+            if (state.history.length === 0) {
+                historyContainerEl.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">Aucune opération enregistrée</div>`;
+                return;
+            }
+
+            historyContainerEl.innerHTML = state.history.map(item => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2 group">
+                    <div>
+                        <div class="font-bold text-slate-800 dark:text-white text-sm">
+                            ${formatNumber(item.total)} <span class="text-xs text-primary-600 dark:text-primary-400">${item.symbol}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${item.date}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="restoreRecord(${item.id})" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 hover:bg-primary-50 dark:hover:bg-primary-900/30 text-primary-600 dark:text-primary-400 border border-slate-200 dark:border-slate-600 rounded-lg text-xs font-semibold transition-colors" title="Restaurer les données">
+                            Restaurer
+                        </button>
+                        <button onclick="deleteRecord(${item.id})" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-rose-500 rounded-lg transition-colors" title="Supprimer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Restaurer une opération depuis l'historique
+        window.restoreRecord = function(id) {
+            const record = state.history.find(r => r.id === id);
+            if (!record) return;
+
+            state.counts = { ...record.counts };
+            state.extraAmount = record.extraAmount || 0;
+            extraAmountInputEl.value = state.extraAmount === 0 ? '' : state.extraAmount;
+
+            renderDenominations();
+            calculateTotal();
+            saveCurrentState();
+            showToast('Données de l\'opération restaurées');
+        };
+
+        // Supprimer une opération de l'historique
+        window.deleteRecord = function(id) {
+            state.history = state.history.filter(r => r.id !== id);
+            try {
+                localStorage.setItem('moneyCalcHistoryFR', JSON.stringify(state.history));
+            } catch (e) {}
+            renderHistory();
+        };
+
+        // Vider tout l'historique
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            if (state.history.length === 0) return;
+            state.history = [];
+            try {
+                localStorage.removeItem('moneyCalcHistoryFR');
+            } catch (e) {}
+            renderHistory();
+            showToast('Historique vidé');
+        });
+
+        // Réinitialiser la calculatrice
+        document.getElementById('resetAllBtn').addEventListener('click', () => {
+            state.counts = {};
+            state.extraAmount = 0;
+            extraAmountInputEl.value = '';
+            expectedAmountInputEl.value = '';
+            renderDenominations();
+            calculateTotal();
+            saveCurrentState();
+            showToast('Tous les champs ont été réinitialisés');
+        });
+
+        // Effacer le montant supplémentaire
+        document.getElementById('clearExtraBtn').addEventListener('click', () => {
+            extraAmountInputEl.value = '';
+            calculateTotal();
+        });
+
+        extraAmountInputEl.addEventListener('input', calculateTotal);
+        expectedAmountInputEl.addEventListener('input', () => calculateTotal());
+
+        // Basculer le mode sombre / clair
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('moneyCalcTheme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        });
+
+        // Démarrer l'application
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
